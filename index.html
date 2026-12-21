@@ -397,13 +397,13 @@
   .stop.wait{ opacity:.62; }
   .stop-img{ width:100%; height:110px; border-radius:10px; object-fit:cover; display:block; background:var(--amber-dim); margin:8px 0; }
 
-  .brk-ring{ position:relative; width:132px; height:132px; margin:4px auto 14px; }
+  .brk-ring{ position:relative; width:112px; height:112px; margin:4px auto 12px; }
   .brk-ring svg{ transform:rotate(-90deg); width:100%; height:100%; display:block; }
   .brk-track{ fill:none; stroke:var(--card-line); stroke-width:10; }
   .brk-progress{ fill:none; stroke:var(--amber); stroke-width:10; stroke-linecap:round; transition:stroke-dashoffset .9s linear; }
   .brk-num{
     position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-size:34px; font-weight:800; font-family:'Space Grotesk', sans-serif; line-height:1;
+    font-size:30px; font-weight:800; font-family:'Space Grotesk', sans-serif; line-height:1;
   }
   .brk-num small{ font-size:11px; font-weight:600; color:var(--ink-dim); margin-top:4px; font-family:'Noto Sans Thai', sans-serif; }
   .brk-frozen{ font-size:12.5px; color:var(--ink-dim); font-weight:600; line-height:1.6; margin:0 0 14px; }
@@ -413,6 +413,13 @@
     font-size:12px; font-weight:700; line-height:1.35;
   }
   .lap-badge b{ font-size:15px; color:var(--amber); font-family:'Space Grotesk', sans-serif; }
+  .stop.next{ flex-wrap:wrap; }
+  .stop-split{ flex:0 0 100%; display:flex; gap:10px; align-items:stretch; margin-top:8px; }
+  .stop-split .stop-img{ flex:0 0 46%; width:46%; height:auto; aspect-ratio:160 / 88; margin:0; }
+  .stop-side{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .stop-side .cp-dist-row{ margin-bottom:6px; }
+  .stop-side .cp-actions{ margin-top:auto; }
+  .brk-prep{ font-size:12.5px; font-weight:600; color:var(--ink-dim); margin:2px 0 4px; }
   .stop-hint{ font-size:12.5px; font-weight:600; color:var(--ink); line-height:1.55; margin:0 0 10px 2px; }
 </style>
 </head>
@@ -441,7 +448,7 @@
     <div id="loginError" class="error-msg"></div>
     <button id="startBtn" class="btn-primary">เข้าสู่ภารกิจ &rarr;</button>
 
-    <div class="mode-note">&#127939; โหมด RUNNER: วิ่งตามเส้นทางที่กำหนด เช็คอินตามลำดับ วนหลายรอบ ครบแล้วรับ 2 เครดิต</div>
+    <div class="mode-note">โหมด RUNNER : เช็คอินตามเส้นทางที่กำหนด ภายในเวลา 60 นาที รับ 2 เครดิต</div>
     <a class="back-main" id="backMainLink" href="index.html">&larr; กลับหน้าหลัก (HUNTER)</a>
   </div>
 
@@ -452,11 +459,11 @@
   <div id="rulesCard" class="card hidden">
     <div class="section-label">กติกาโหมด RUNNER</div>
     <ul class="rules-list">
-      <li>ระบบสุ่มเส้นทางให้ 1 เส้น มี 3-4 จุด ต้องเช็คอินตามลำดับ เลือกเองไม่ได้</li>
-      <li>วิ่งวนจุดเดิมซ้ำหลายรอบ (จำนวนรอบขึ้นกับเส้นทาง) ภายในเวลา 60 นาที</li>
-      <li>จบแต่ละรอบมีเวลาพัก 1 นาที เวลาหลักหยุดนับ และเริ่มรอบถัดไปให้เองเมื่อครบเวลา</li>
-      <li>เช็คอินครบทุกรอบ รับ 2 เครดิต (เล่นได้วันละ 1 ครั้ง) ถ้าไม่ครบจะไม่ได้เครดิต</li>
-      <li>ก่อนเริ่มกิจกรรม ควรอยู่ในพื้นที่โล่ง เพื่อให้ GPS จับตำแหน่งได้แม่นยำ</li>
+      <li><b>เส้นทาง:</b> ระบบสุ่มเส้นทาง (เลือกเองไม่ได้) เช็คอินตามลำดับ</li>
+      <li><b>กติกา:</b> วิ่งวนเส้นทางเดิมจนครบจำนวนรอบที่กำหนด</li>
+      <li><b>เวลาพัก:</b> จบแต่ละรอบจะพักได้ 1 นาที (เวลาหลักหยุดนับ) แล้วจะเริ่มรอบถัดไปอัตโนมัติ</li>
+      <li><b>รางวัล:</b> เช็คอินครบภายใน 60 นาที รับ 2 เครดิต (เล่นได้วันละ 1 ครั้ง)</li>
+      <li><b>คำแนะนำ:</b> ควรอยู่ในพื้นที่โล่งก่อนเริ่ม เพื่อความแม่นยำของ GPS</li>
     </ul>
 
     <div id="rulesGpsStatus" class="gps-status">
@@ -491,7 +498,7 @@
           <div id="timerValue" class="timer-value">60:00</div>
           <div class="timer-label">เวลาหลักที่เหลือ</div>
         </div>
-        <div class="lap-badge">รอบที่ <b id="lapNow">1</b> / <span id="lapMax">3</span><br><span id="totalProg" style="font-weight:600;color:var(--ink-dim);font-size:11px;">0 / 0 จุดรวม</span></div>
+        <div class="lap-badge">รอบที่ <b id="lapNow">1</b> / <span id="lapMax">3</span><br><span id="totalProg" style="font-weight:600;color:var(--ink-dim);font-size:11px;">จุดเช็คอิน 0/0 จุด</span></div>
       </div>
     </div>
 
@@ -507,7 +514,7 @@
     <div id="stopList"></div>
 
     <div class="note">
-      เปิด GPS ของมือถือและอนุญาตให้เว็บเข้าถึงตำแหน่งไว้ตลอดการเล่น
+      โหมด RUNNER : เช็คอินตามเส้นทางที่กำหนด ภายในเวลา 60 นาที รับ 2 เครดิต
     </div>
   </div>
 
@@ -548,7 +555,10 @@
 <div id="breakOverlay" class="modal-overlay hidden">
   <div class="modal-box">
     <div class="modal-emoji">🏁</div>
-    <div id="breakTitle" class="modal-msg">จบรอบที่ 1!</div>
+    <div id="breakTitle" class="modal-msg">จบรอบที่ 1!<br>เหลืออีก 2 รอบ</div>
+    <div class="brk-frozen">กรุณากลับไปเช็คอินที่ <b>จุดเริ่มต้น</b> อีกครั้งเพื่อเริ่มรอบต่อไป</div>
+    <div class="brk-frozen">เวลาหลักหยุดนับที่ <b id="brkFrozenTime">--:--</b> นาที</div>
+    <div class="brk-prep">ให้เวลาเตรียมตัวก่อนเริ่มรอบถัดไป</div>
     <div class="brk-ring">
       <svg viewBox="0 0 132 132">
         <circle class="brk-track" cx="66" cy="66" r="56"/>
@@ -556,9 +566,20 @@
       </svg>
       <div class="brk-num"><span id="brkSec">60</span><small>วินาที</small></div>
     </div>
-    <div class="brk-frozen">เวลาหลักหยุดนับอยู่ เหลือ <b id="brkFrozenTime">--:--</b><br>ครบเวลาแล้วระบบจะเริ่มรอบถัดไปให้เอง</div>
+    <div class="brk-frozen">หากพร้อมแล้ว กดเริ่มได้เลย</div>
     <div class="next-step-actions">
-      <button id="breakStartBtn" class="btn-primary" type="button">เริ่มรอบถัดไปตอนนี้</button>
+      <button id="breakStartBtn" class="btn-primary" type="button">เริ่มรอบถัดไป</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: เล่นครบแล้วในวันนี้ -->
+<div id="limitOverlay" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div id="limitEmoji" class="modal-emoji">✅</div>
+    <div id="limitMsg" class="modal-msg"></div>
+    <div class="next-step-actions">
+      <button id="limitOkBtn" class="btn-primary" type="button">ตกลง</button>
     </div>
   </div>
 </div>
@@ -585,10 +606,14 @@
   const RUNNER_API_URL = "https://script.google.com/macros/s/AKfycbxAH5QVEpQPXYHSRV3s47o0oqfT_GEO-PgYfFVzOEH7H9LUIDEpUGVxWW74BBwnOr4R/exec";
   // อ่านธีมจากเกมหลัก เพื่อให้หน้า RUNNER ใช้ธีมเดียวกัน (อ่านทุก 15 นาทีเท่านั้น และใช้ค่าที่จำไว้ในเครื่องร่วมกับหน้าหลัก)
   const THEME_API_URL = "https://script.google.com/macros/s/AKfycbxDT_FV166DJyKIpzvHOYyYfWDufoUOKX_5YIZu5xhr05tYm0pPMljf-rdAMdfYxrnZ/exec";
+  // ลิงก์กลับหน้าหลัก (HUNTER) — แก้ให้ตรงกับที่อยู่จริงของเกมหลักบน GitHub Pages
+  const MAIN_PAGE_URL = "https://oreagonx-creator.github.io/checkpointhunter/";
   const API_READY = !/PASTE_/.test(RUNNER_API_URL);
+  document.querySelectorAll(".back-main").forEach(a => { a.href = MAIN_PAGE_URL; });
   const DIAL_CIRC = 352;       // 2 * PI * 56
   const STATUS_POLL_MS = 60000;
   const LS_ID = "runner_id", LS_NAME = "runner_name";
+  const LS_PREFILL_ID = "runner_prefill_id", LS_PREFILL_NAME = "runner_prefill_name"; // ส่งต่อจากหน้าหลักตอนกดการ์ด RUNNER
   const MAIN_LS_ID = "checkpointMission_id", MAIN_LS_NAME = "checkpointMission_name"; // ใช้เติมชื่อ/ID ให้ครั้งแรกเท่านั้น
 
   const state = {
@@ -701,8 +726,10 @@
 
   // เติมชื่อ/ID ที่เคยกรอกไว้ (ของ RUNNER ก่อน ไม่มีก็ใช้ของเกมหลัก)
   try {
-    const sid = localStorage.getItem(LS_ID) || localStorage.getItem(MAIN_LS_ID);
-    const sname = localStorage.getItem(LS_NAME) || localStorage.getItem(MAIN_LS_NAME);
+    const pid = localStorage.getItem(LS_PREFILL_ID), pname = localStorage.getItem(LS_PREFILL_NAME);
+    localStorage.removeItem(LS_PREFILL_ID); localStorage.removeItem(LS_PREFILL_NAME);
+    const sid = pid || localStorage.getItem(LS_ID) || localStorage.getItem(MAIN_LS_ID);
+    const sname = pname || localStorage.getItem(LS_NAME) || localStorage.getItem(MAIN_LS_NAME);
     if (sid) $("pId").value = sid;
     if (sname) $("pName").value = sname;
   } catch (e) { /* ไม่เป็นไร */ }
@@ -750,7 +777,7 @@
   }
   rulesGpsRetryBtn.addEventListener("click", checkGpsOnRulesScreen);
 
-  function runCountdown() {
+  function runCountdown(shouldCancel) {
     return new Promise((resolve) => {
       const overlay = $("countdownOverlay"), numEl = $("countdownNumber");
       overlay.classList.remove("hidden");
@@ -758,12 +785,37 @@
       const paint = () => { numEl.textContent = n; numEl.style.animation = "none"; void numEl.offsetWidth; numEl.style.animation = ""; };
       paint();
       const iv = setInterval(() => {
+        if (shouldCancel && shouldCancel()) { clearInterval(iv); overlay.classList.add("hidden"); resolve(); return; }
         n -= 1;
         if (n <= 0) { clearInterval(iv); overlay.classList.add("hidden"); resolve(); return; }
         paint();
       }, 800);
     });
   }
+
+  function fmtDateTh(iso) {
+    const d = new Date(iso + "T00:00:00");
+    return isNaN(d.getTime()) ? iso : d.toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
+  }
+  // สวิตช์ปิด/ยังไม่ถึงเวลา/เฉพาะกลุ่มทดลอง
+  function showClosedModal(res) {
+    let msg;
+    if (res.closedReason === "trial_only") msg = "ขณะนี้เปิดให้เล่นโหมด RUNNER เฉพาะกลุ่มทดลองเท่านั้น<br>เร็วๆ นี้จะเปิดให้ทุกคนนะครับ";
+    else if (res.closedReason === "before" && res.openFrom) msg = `โหมด RUNNER จะเปิดให้เล่นวันที่<br>${fmtDateTh(res.openFrom)}`;
+    else if (res.closedReason === "after") msg = "โหมด RUNNER ปิดรับแล้ว<br>ขอบคุณที่ร่วมสนุกครับ";
+    else msg = "ขณะนี้ยังไม่เปิดให้เล่นโหมด RUNNER<br>เร็วๆ นี้ครับ";
+    $("limitEmoji").textContent = "🔒";
+    $("limitMsg").innerHTML = msg;
+    $("limitOverlay").classList.remove("hidden");
+  }
+  function showLimitModal(res) {
+    $("limitEmoji").textContent = "✅";
+    $("limitMsg").innerHTML = res.status === "failed"
+      ? "วันนี้คุณใช้สิทธิ์เล่นโหมด RUNNER ไปแล้ว<br>(หมดเวลาก่อนเช็คอินครบ)<br>เล่นได้วันละ 1 ครั้ง พรุ่งนี้มาลองใหม่นะครับ"
+      : `วันนี้คุณเล่นโหมด RUNNER ครบแล้ว<br>(ได้รับ ${res.creditsToday ?? 0} เครดิต)<br>เล่นได้วันละ 1 ครั้ง พรุ่งนี้มาลองใหม่นะครับ`;
+    $("limitOverlay").classList.remove("hidden");
+  }
+  $("limitOkBtn").addEventListener("click", () => $("limitOverlay").classList.add("hidden"));
 
   function startErrorMessage(res) {
     if (res.busy) return START_BUSY_MSG;
@@ -787,16 +839,20 @@
       rulesStartBtn.innerHTML = '<span class="start-timer-icon">⏳</span> กำลังรอคิว...';
     };
     const slowTimer = setTimeout(showQueue, 4000);
+    let apiRes = null;
     const apiPromise = callApi({ action: "startRunner", id, name }, { timeoutMs: 25000, onBusyRetry: showQueue })
-      .catch(err => ({ success: false, error: err.message }));
-    await runCountdown();
+      .catch(err => ({ success: false, error: err.message }))
+      .then(r => { apiRes = r; return r; });
+    await runCountdown(() => apiRes && !apiRes.success); // ถ้าเริ่มไม่ได้ ไม่ต้องนับถอยหลังต่อ
     const res = await apiPromise;
     clearTimeout(slowTimer);
     queueMsg.classList.add("hidden");
     try {
       if (!res.success) {
         rulesCard.classList.add("hidden"); loginCard.classList.remove("hidden");
-        showError(startErrorMessage(res));
+        if (res.error === "daily attempt limit reached") showLimitModal(res);
+        else if (res.error === "runner closed") showClosedModal(res);
+        else showError(startErrorMessage(res));
         return;
       }
       state.id = id; state.name = name;
@@ -864,7 +920,7 @@
     $("dialProgress").style.strokeDashoffset = DIAL_CIRC * (1 - frac);
     $("lapNow").textContent = s.lapIndex;
     $("lapMax").textContent = s.lapsTotal;
-    $("totalProg").textContent = `${s.completedCheckins} / ${s.totalCheckins} จุดรวม`;
+    $("totalProg").textContent = `จุดเช็คอิน ${s.completedCheckins}/${s.totalCheckins} จุด`;
     $("lapDots").innerHTML = Array.from({ length: s.lapsTotal }, (_, i) => {
       const n = i + 1;
       const cls = n < s.lapIndex ? "done" : (n === s.lapIndex ? "now" : "");
@@ -886,26 +942,33 @@
       el.className = "stop " + kind;
       el.id = "stop-" + cp.id;
       let body;
+      let split = "";
       if (cp.next) {
         const imgSrc = cp.imageUrl ? toDirectImageUrl(cp.imageUrl)
           : `https://staticmap.openstreetmap.de/staticmap.php?center=${cp.lat},${cp.lng}&zoom=17&size=240x120&markers=${cp.lat},${cp.lng},red-pushpin`;
+        const stateText = cp.order === 1 ? "จุดเริ่มต้น — ไปที่จุดนี้เพื่อเริ่มต้น" : "จุดถัดไป — ไปที่จุดนี้";
         body = `
           <div class="stop-name">${esc(cp.name)}</div>
-          <div class="stop-state">จุดถัดไป — ไปที่จุดนี้</div>
-          <img class="stop-img" src="${esc(imgSrc)}" alt="${esc(cp.name)}" loading="lazy" onerror="this.style.display='none'">
-          <div class="cp-dist-row">
-            <div class="cp-dist" id="cp-dist-${esc(cp.id)}">กำลังหาตำแหน่ง...</div>
-            <div class="cp-badge" id="cp-badge-${esc(cp.id)}">-</div>
-          </div>
-          <div class="cp-actions">
-            <a class="cp-nav" target="_blank" rel="noopener" href="https://maps.google.com/maps?daddr=${cp.lat},${cp.lng}&dirflg=w">🧭 นำทาง</a>
-            <button class="cp-checkin-btn hidden" id="cp-checkin-${esc(cp.id)}" type="button">✅ เช็คอิน</button>
+          <div class="stop-state">${stateText}</div>`;
+        split = `
+          <div class="stop-split">
+            <img class="stop-img" src="${esc(imgSrc)}" alt="${esc(cp.name)}" loading="lazy" onerror="this.style.display='none'">
+            <div class="stop-side">
+              <div class="cp-dist-row">
+                <div class="cp-dist" id="cp-dist-${esc(cp.id)}">กำลังหาตำแหน่ง...</div>
+                <div class="cp-badge" id="cp-badge-${esc(cp.id)}">-</div>
+              </div>
+              <div class="cp-actions">
+                <a class="cp-nav" target="_blank" rel="noopener" href="https://maps.google.com/maps?daddr=${cp.lat},${cp.lng}&dirflg=w">🧭 นำทาง</a>
+                <button class="cp-checkin-btn hidden" id="cp-checkin-${esc(cp.id)}" type="button">✅ เช็คอิน</button>
+              </div>
+            </div>
           </div>`;
       } else {
         body = `<div class="stop-name">${esc(cp.name)}</div>
           <div class="stop-state">${cp.done ? "เช็คอินแล้ว ✓" : "รอเช็คอินจุดก่อนหน้า"}</div>`;
       }
-      el.innerHTML = `<div class="stop-no">${cp.done ? "✓" : cp.order}</div><div class="stop-body">${body}</div>`;
+      el.innerHTML = `<div class="stop-no">${cp.done ? "✓" : cp.order}</div><div class="stop-body">${body}</div>${split}`;
       list.appendChild(el);
       if (cp.next) {
         el.querySelector(".cp-checkin-btn").addEventListener("click", (e) => doCheckIn(cp, e.currentTarget));
@@ -919,7 +982,7 @@
     if (s.status !== "break") { breakOverlay.classList.add("hidden"); return; }
     const done = s.lapIndex - 1, left = s.lapsTotal - done;
     $("breakTitle").innerHTML = `จบรอบที่ ${done}!<br>เหลืออีก ${left} รอบ`;
-    $("breakStartBtn").textContent = `เริ่มรอบที่ ${s.lapIndex} ตอนนี้`;
+    $("breakStartBtn").textContent = "เริ่มรอบถัดไป";
     $("breakStartBtn").disabled = false;
     $("brkFrozenTime").textContent = fmtMs(s.remainingMs);
     breakOverlay.classList.remove("hidden");
@@ -941,10 +1004,10 @@
     try {
       const res = await callApi({ action: "startNextLap", id: state.id });
       if (res.success) applyStatus(res);
-      else if (manual) { alert(res.error || "เริ่มรอบถัดไปไม่สำเร็จ ลองอีกครั้ง"); $("breakStartBtn").disabled = false; $("breakStartBtn").textContent = `เริ่มรอบที่ ${state.s.lapIndex} ตอนนี้`; }
+      else if (manual) { alert(res.error || "เริ่มรอบถัดไปไม่สำเร็จ ลองอีกครั้ง"); $("breakStartBtn").disabled = false; $("breakStartBtn").textContent = "เริ่มรอบถัดไป"; }
     } catch (e) {
       // เน็ตหลุด: ถ้าพักครบแล้วเซิร์ฟเวอร์เริ่มรอบให้เองอยู่แล้ว รอบถัดไปของ tick/poll จะดึงสถานะมาแก้เอง
-      if (manual) { $("breakStartBtn").disabled = false; $("breakStartBtn").textContent = `เริ่มรอบที่ ${state.s.lapIndex} ตอนนี้`; }
+      if (manual) { $("breakStartBtn").disabled = false; $("breakStartBtn").textContent = "เริ่มรอบถัดไป"; }
     } finally {
       setTimeout(() => { state.lapStarting = false; }, 1500);
     }
