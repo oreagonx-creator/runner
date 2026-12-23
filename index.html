@@ -452,11 +452,14 @@
     <a class="back-main" id="backMainLink" href="index.html">&larr; กลับหน้าหลัก (HUNTER)</a>
   </div>
 
+  <div id="prefillLoading" class="card hidden" style="text-align:center; font-weight:700; color:var(--ink-dim);">กำลังเตรียมภารกิจ...</div>
+
   <div class="brand-footer">Checkpoint Hunter System &middot; RUNNER</div>
   <div class="brand-version">Runner v0.1</div>
 
   <!-- RULES -->
   <div id="rulesCard" class="card hidden">
+    <div id="rulesWho" class="player-tag"></div>
     <div class="section-label">กติกาโหมด RUNNER</div>
     <ul class="rules-list">
       <li><b>เส้นทาง:</b> ระบบสุ่มเส้นทาง (เลือกเองไม่ได้) เช็คอินตามลำดับ</li>
@@ -475,6 +478,7 @@
 
     <button id="rulesStartBtn" class="btn-primary btn-start-timer" disabled><span class="start-timer-icon">⏱️</span> เริ่มจับเวลา</button>
     <div id="rulesQueueMsg" class="queue-msg hidden"></div>
+    <button id="rulesBackBtn" class="btn-ghost" type="button" style="margin-top:10px;">&larr; แก้ไขชื่อ / SAP ID</button>
   </div>
 
   <!-- GAME -->
@@ -725,14 +729,18 @@
   });
 
   // เติมชื่อ/ID ที่เคยกรอกไว้ (ของ RUNNER ก่อน ไม่มีก็ใช้ของเกมหลัก)
+  // ถ้ามาจากการ์ด RUNNER บนหน้าหลัก (ส่งชื่อ+SAP ID มาด้วย) ข้ามหน้า login ไปหน้ากติกาเลย
+  let PREFILL = null;
   try {
     const pid = localStorage.getItem(LS_PREFILL_ID), pname = localStorage.getItem(LS_PREFILL_NAME);
     localStorage.removeItem(LS_PREFILL_ID); localStorage.removeItem(LS_PREFILL_NAME);
+    if (pid && pname && pname.trim() && /^100\d{5}$/.test(pid) && API_READY) PREFILL = { id: pid, name: pname.trim() };
     const sid = pid || localStorage.getItem(LS_ID) || localStorage.getItem(MAIN_LS_ID);
     const sname = pname || localStorage.getItem(LS_NAME) || localStorage.getItem(MAIN_LS_NAME);
     if (sid) $("pId").value = sid;
     if (sname) $("pName").value = sname;
   } catch (e) { /* ไม่เป็นไร */ }
+  if (PREFILL) { loginCard.classList.add("hidden"); $("prefillLoading").classList.remove("hidden"); }
 
   // ---------- ขั้นที่ 1: กรอกชื่อ+ID แล้วไปหน้ากติกา ----------
   startBtn.addEventListener("click", () => {
@@ -742,10 +750,17 @@
     if (!/^100\d{5}$/.test(id)) { showError("SAP ID ต้องเป็นตัวเลข 8 หลัก ขึ้นต้นด้วย 100 เท่านั้น"); return; }
     if (!API_READY) { showError("ยังไม่ได้ตั้งค่า RUNNER_API_URL ในไฟล์ runner.html"); return; }
     state.pendingName = name; state.pendingId = id;
-    loginCard.classList.add("hidden");
-    rulesCard.classList.remove("hidden");
-    checkGpsOnRulesScreen();
+    showRules();
   });
+
+  // หน้ากติกา + ตรวจ GPS (ใช้ทั้งตอนกดจากหน้า login และตอนข้ามมาจากการ์ดบนหน้าหลัก)
+  function showRules() {
+    loginCard.classList.add("hidden"); $("prefillLoading").classList.add("hidden");
+    rulesCard.classList.remove("hidden");
+    $("rulesWho").textContent = `${state.pendingName} · SAP ID ${state.pendingId}`;
+    checkGpsOnRulesScreen();
+  }
+  $("rulesBackBtn").addEventListener("click", () => { rulesCard.classList.add("hidden"); loginCard.classList.remove("hidden"); });
 
   function checkGpsOnRulesScreen() {
     const dotEl = $("rulesGpsDot"), textEl = $("rulesGpsText"), errEl = $("rulesGpsError");
@@ -868,22 +883,26 @@
   // ถ้ายังเล่นค้างอยู่ (จำใน localStorage) ให้กลับเข้าเกมอัตโนมัติ — ใช้ getRunnerStatus (อ่านอย่างเดียว) ไม่เริ่มรอบใหม่เอง
   (async function tryResumeSession() {
     let savedId = null, savedName = null;
-    try { savedId = localStorage.getItem(LS_ID); savedName = localStorage.getItem(LS_NAME); } catch (e) { /* ไม่เป็นไร */ }
+    if (PREFILL) { savedId = PREFILL.id; savedName = PREFILL.name; }
+    else { try { savedId = localStorage.getItem(LS_ID); savedName = localStorage.getItem(LS_NAME); } catch (e) { /* ไม่เป็นไร */ } }
     if (!savedId || !savedName || !API_READY) return;
-    startBtn.textContent = "กำลังตรวจสอบภารกิจเดิม..."; startBtn.disabled = true;
+    if (!PREFILL) { startBtn.textContent = "กำลังตรวจสอบภารกิจเดิม..."; startBtn.disabled = true; }
+    let resumed = false;
     try {
       const res = await callApi({ action: "getRunnerStatus", id: savedId });
       if (res.success && (res.status === "playing" || res.status === "break")) {
-        state.id = savedId; state.name = savedName;
+        state.id = savedId; state.name = savedName; resumed = true;
+        try { localStorage.setItem(LS_ID, savedId); localStorage.setItem(LS_NAME, savedName); } catch (e) { /* ไม่เป็นไร */ }
         enterGame(res);
       }
-    } catch (e) { /* เชื่อมต่อไม่ได้ ให้กดเริ่มเอง */ }
+    } catch (e) { /* เชื่อมต่อไม่ได้ ให้กดเริ่มเอง (ฝั่งเซิร์ฟเวอร์ resume ให้ถ้ามีเกมค้างอยู่) */ }
     finally { startBtn.disabled = false; startBtn.innerHTML = "เข้าสู่ภารกิจ &rarr;"; }
+    if (PREFILL && !resumed) { state.pendingId = PREFILL.id; state.pendingName = PREFILL.name; showRules(); }
   })();
 
   // ---------- เข้าเกม ----------
   function enterGame(s) {
-    loginCard.classList.add("hidden"); rulesCard.classList.add("hidden"); endCard.classList.add("hidden");
+    $("prefillLoading").classList.add("hidden"); loginCard.classList.add("hidden"); rulesCard.classList.add("hidden"); endCard.classList.add("hidden");
     if (s.status === "success" || s.status === "failed") { showEndState(s); return; }
     gameArea.classList.remove("hidden");
     applyStatus(s);
@@ -1239,8 +1258,7 @@
   $("playAgainBtn").addEventListener("click", () => {
     endCard.classList.add("hidden");
     state.pendingName = state.name; state.pendingId = state.id; state.stopsSig = "";
-    rulesCard.classList.remove("hidden");
-    checkGpsOnRulesScreen();
+    showRules();
   });
 
   function endActivity() {
